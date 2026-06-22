@@ -1,20 +1,60 @@
 package com.example.coffeeshop
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
+import android.view.View
+import android.widget.Button
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
+
+    private val cart = mutableListOf<MenuItem>()
+
+    private val menuItems = listOf(
+        MenuItem("Espresso",    "Rich & bold",      28, "☕", "Hot"),
+        MenuItem("Cappuccino",  "Frothy & warm",    38, "🍵", "Hot"),
+        MenuItem("Iced Coffee", "Smooth & cold",    42, "🧋", "Cold"),
+        MenuItem("Croissant",   "Buttery & flaky",  30, "🥐", "Food"),
+        MenuItem("Mocha",       "Choc & coffee",    44, "🫙", "Hot"),
+        MenuItem("Muffin",      "Blueberry fresh",  25, "🧁", "Food")
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
+
+        val recycler   = findViewById<RecyclerView>(R.id.recyclerMenu)
+        val tvCart     = findViewById<TextView>(R.id.tvCartCount)
+        val tvTotal    = findViewById<TextView>(R.id.tvCartTotal)
+        val btnCheckout = findViewById<Button>(R.id.btnCheckout)
+
+        // 2-column grid
+        recycler.layoutManager = GridLayoutManager(this, 2)
+
+        val adapter = MenuAdapter(menuItems) { item ->
+            cart.add(item)
+            val total = cart.sumOf { it.price }
+            tvCart.text = "🛒 ${cart.size}"
+            tvTotal.text = "Cart total: R $total"
+            tvTotal.visibility = View.VISIBLE
+            Toast.makeText(this, "${item.name} added!", Toast.LENGTH_SHORT).show()
+        }
+
+        recycler.adapter = adapter
+
+        btnCheckout.setOnClickListener {
+            if (cart.isEmpty()) {
+                Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show()
+            } else {
+                val total = cart.sumOf { it.price }
+                Toast.makeText(this, "Order placed! Total: R $total", Toast.LENGTH_LONG).show()
+                cart.clear()
+                tvCart.text = "🛒 0"
+                tvTotal.visibility = View.GONE
+            }
         }
     }
 }
