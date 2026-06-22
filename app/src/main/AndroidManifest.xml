@@ -20,6 +20,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Added CheckoutActivity to manifest to allow navigation -->
+        <activity
+            android:name=".CheckoutActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

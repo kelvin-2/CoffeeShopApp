@@ -49,11 +49,11 @@ class MainActivity : AppCompatActivity() {
             if (cart.isEmpty()) {
                 Toast.makeText(this, "Your cart is empty", Toast.LENGTH_SHORT).show()
             } else {
-                val total = cart.sumOf { it.price }
-                Toast.makeText(this, "Order placed! Total: R $total", Toast.LENGTH_LONG).show()
-                cart.clear()
-                tvCart.text = "🛒 0"
-                tvTotal.visibility = View.GONE
+                val intent = android.content.Intent(this, CheckoutActivity::class.java)
+                intent.putStringArrayListExtra("names",  ArrayList(cart.map { it.name }))
+                intent.putIntegerArrayListExtra("prices", ArrayList(cart.map { it.price }))
+                intent.putStringArrayListExtra("emojis", ArrayList(cart.map { it.emoji }))
+                startActivity(intent)
             }
         }
     }
